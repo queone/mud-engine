@@ -258,6 +258,46 @@ _build_signal_exit() { # $1=conventional signal exit status
   exit "$status"
 }
 
+# _no_package succeeds when the repository adopted Govna before its Go module
+# exists: no go.mod and no tracked or unignored .go file.
+_no_package() {
+  local sources
+  [ ! -e go.mod ] || return 1
+  git rev-parse --is-inside-work-tree >/dev/null 2>&1 || return 1
+  sources=$(git ls-files -co --exclude-standard -- '*.go' 2>/dev/null) || return 1
+  [ -z "$sources" ]
+}
+
+# _markdown_checks runs the checks that need no Go module: nested fences, bare
+# identifiers, and test naming.
+_markdown_checks() {
+  printf '%s\n' "$(yel7 '==> Check markdown for nested fence issues')"
+  local findings
+  findings=$(mdcheck .)
+  if [ -n "$findings" ]; then
+    printf '%s\n' "$findings" | write_indented
+    printf 'mdcheck found nested-fence issue(s)\n' >&2
+    return 1
+  fi
+  printf '    %s\n' 'No nested-fence issues found.'
+
+  printf '\n'
+  _bare_id_check || return 1
+
+  # Test-naming lint — silent on pass; see _lint_test_naming and _collect_test_files.
+  local _lint_files=() _lint_path
+  [ -f tests/run.sh ] && _lint_files+=('tests/run.sh')
+  while IFS= read -r -d '' _lint_path; do
+    _lint_files+=("$_lint_path")
+  done < <(_collect_test_files '.')
+  if [ "${#_lint_files[@]}" -gt 0 ]; then
+    _lint_test_naming "${_lint_files[@]}" || {
+      printf 'test naming violations found (see above)\n' >&2
+      return 1
+    }
+  fi
+}
+
 # build_run VERBOSE TARGETS... — targets empty => whole repo.
 build_run() {
   local verbose="$1"
@@ -266,6 +306,23 @@ build_run() {
   local child_scoped=0
   [ "${#targets[@]}" -eq 0 ] || child_scoped=1
   _build_children "$child_scoped" build.sh || return 1
+
+  if _no_package; then
+    [ "${#targets[@]}" -eq 0 ] ||
+      { printf 'build: no Go module exists yet; run build without target names\n' >&2; return 2; }
+    printf '\n%s\n\n' "$(yel7 '==> Skip Go steps: no go.mod and no .go files yet')"
+    _markdown_checks || return 1
+    local no_package_tag
+    if no_package_tag=$(_next_patch_tag) && [ -n "$no_package_tag" ]; then
+      printf '\n%s\n\n    ./build.sh %s %s\n' \
+        "$(yel7 '==> To release, run:')" "$(grn3 "$no_package_tag")" "$(gra5 '"<release message>"')"
+    fi
+    return 0
+  fi
+  if [ ! -e go.mod ]; then
+    printf 'build: go.mod is missing; run go mod init <module-path> and retry\n' >&2
+    return 1
+  fi
 
   local discovered_targets=() install_targets=() install_versions=()
   local d target candidate found available
@@ -369,31 +426,7 @@ EOF
     for target in "${install_targets[@]+"${install_targets[@]}"}"; do scopes+=("./cmd/$target"); done
   fi
 
-  printf '%s\n' "$(yel7 '==> Check markdown for nested fence issues')"
-  local findings
-  findings=$(mdcheck .)
-  if [ -n "$findings" ]; then
-    printf '%s\n' "$findings" | write_indented
-    printf 'mdcheck found nested-fence issue(s)\n' >&2
-    return 1
-  fi
-  printf '    %s\n' 'No nested-fence issues found.'
-
-  printf '\n'
-  _bare_id_check || return 1
-
-  # Test-naming lint — silent on pass; see _lint_test_naming and _collect_test_files.
-  local _lint_files=() _lint_path
-  [ -f tests/run.sh ] && _lint_files+=('tests/run.sh')
-  while IFS= read -r -d '' _lint_path; do
-    _lint_files+=("$_lint_path")
-  done < <(_collect_test_files '.')
-  if [ "${#_lint_files[@]}" -gt 0 ]; then
-    _lint_test_naming "${_lint_files[@]}" || {
-      printf 'test naming violations found (see above)\n' >&2
-      return 1
-    }
-  fi
+  _markdown_checks || return 1
 
   printf '\n%s\n' "$(yel7 '==> Pin the Go toolchain from go.mod')"
   printf '    GOTOOLCHAIN=%s\n' "${GOTOOLCHAIN:-}"
