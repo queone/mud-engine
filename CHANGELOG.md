@@ -3,6 +3,7 @@
 | Version | Summary |
 |---------|---------|
 | Unreleased | |
+| 0.8.4 | Build script adds a Markdown-only check mode |
 | 0.8.3 | build.sh skips Go steps until a Go module exists |
 | 0.8.2 | build.sh scans only governed Markdown for bare identifiers |
 | 0.8.1 | build.sh comment follows the updated governance files |

@@ -216,8 +216,9 @@ _go_quote() {
 # ════════════════════════════════════════════════════════════════════════════
 
 build_usage() {
-  printf '%s %s\n' "$(bold "$(whi5 'Usage:')")" 'build [target ...] [-v|--verbose]'
+  printf '%s %s\n' "$(bold "$(whi5 'Usage:')")" 'build [target ...] [-v|--verbose] [-m|--markdown]'
   _emit_usage_line '-v, --verbose' 'run go test in verbose mode'
+  _emit_usage_line '-m, --markdown' 'run only the Markdown checks for a Markdown-only change'
   _emit_usage_line '-h, -?, --help' 'show this help'
   printf '\n%s\n' 'When targets are specified, validation (vet, fmt, test, staticcheck) runs
 only against those cmd packages. To validate the full repo, run with no targets.'
@@ -1623,16 +1624,16 @@ _prep_run_inner() {
   local ielines
   ielines=$(_prep_find_ie_lines "$root" "$acnums")
 
-  # Phase 6: capture the pre-write tree. The dry run captures it too, so a dry
-  # run cannot pass where prep fails at capture.
-  local before_tree after_tree expected_paths actual_paths
-  before_tree=$(_capture_worktree_tree "$_prep_owned_dir/before.index" prep) || return 1
-
   if [ "$dry" -eq 1 ]; then
     _prep_print_dry_run "$vtargets" "$ctargets" "$vstripped" "$message" "$acfiles" "$ielines"
     _prep_emit_release_command "$version" "$message"
     return 0
   fi
+
+  # Phase 6: capture the pre-write tree. The dry run skips it, so a dry run
+  # writes no Git objects; prep still fails here before it edits any file.
+  local before_tree after_tree expected_paths actual_paths
+  before_tree=$(_capture_worktree_tree "$_prep_owned_dir/before.index" prep) || return 1
 
   # Phase 6b: record the exact planned path set.
   expected_paths=$(_prep_expected_paths "$root" "$vtargets" "$ctargets" "$acfiles" "$ielines")
@@ -2769,29 +2770,78 @@ main() {
   build_main "$@"
 }
 
+# _markdown_change_set lists every path that differs from HEAD, plus every
+# untracked path, or every listed path when HEAD does not exist yet.
+_markdown_change_set() {
+  if git rev-parse -q --verify HEAD >/dev/null 2>&1; then
+    git -c core.quotePath=false diff --name-only --no-renames HEAD -- || return 1
+    git -c core.quotePath=false ls-files -o --exclude-standard || return 1
+  else
+    git -c core.quotePath=false ls-files -co --exclude-standard || return 1
+  fi
+}
+
+# _markdown_only_check refuses --markdown unless every changed path is Markdown.
+_markdown_only_check() {
+  local changes path
+  git rev-parse --is-inside-work-tree >/dev/null 2>&1 ||
+    { printf 'build: --markdown needs a Git work tree; run ./build.sh\n' >&2; return 1; }
+  changes=$(_markdown_change_set) ||
+    { printf 'build: --markdown could not list the changed files; run ./build.sh\n' >&2; return 1; }
+  while IFS= read -r path; do
+    [ -n "$path" ] || continue
+    case "$path" in
+    *.md) ;;
+    *)
+      printf 'build: --markdown covers Markdown-only changes; %s changed; run ./build.sh\n' "$path" >&2
+      return 1
+      ;;
+    esac
+  done <<EOF_CHANGES
+$changes
+EOF_CHANGES
+}
+
+# markdown_run TARGETS... runs only the Markdown checks for a Markdown-only
+# change set; it is never Package evidence.
+markdown_run() {
+  [ "$#" -eq 0 ] ||
+    { printf 'build: --markdown checks the whole repository; run it without target names\n' >&2; return 2; }
+  _markdown_only_check || return 1
+  printf '\n%s\n\n' "$(yel7 '==> Markdown checks only; run ./build.sh before Package')"
+  _markdown_checks || return 1
+}
+
 build_main() {
+  # Skip optional index refreshes, so an ordinary build writes nothing to Git metadata.
+  export GIT_OPTIONAL_LOCKS=0
   # Help only when it is the sole argument (mirrors buildtool.ParseArgs); a help
   # flag mixed with other args is an error.
   if [ "$#" -eq 1 ]; then
     case "$1" in -h | -\? | --help) build_usage; return 0 ;; esac
   fi
-  local verbose=0
+  local verbose=0 markdown=0
   local targets=()
   local arg
   for arg in "$@"; do
     case "$arg" in
     -v | --verbose) verbose=1 ;;
+    -m | --markdown) markdown=1 ;;
     -h | -\? | --help)
       printf 'help flags must be used by themselves\n' >&2
       return 2
       ;;
     -*)
-      printf 'unsupported option %s; use target names plus optional -v, --verbose\n' "$(_go_quote "$arg")" >&2
+      printf 'unsupported option %s; use target names plus optional -v, --verbose or -m, --markdown\n' "$(_go_quote "$arg")" >&2
       return 2
       ;;
     *) targets+=("$arg") ;;
     esac
   done
+  if [ "$markdown" -eq 1 ]; then
+    markdown_run ${targets[@]+"${targets[@]}"} || return $?
+    return 0
+  fi
   build_run "$verbose" ${targets[@]+"${targets[@]}"}
 }
 
