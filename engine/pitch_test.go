@@ -30,6 +30,7 @@ func rightClub(name, prefix string, b Batting, p Pitching) Club {
 // every rating level, to within a hundred-millionth; and an average matchup
 // expects between 3.7 and 4.1 pitches.
 func TestTheChainSolvesEachMatchupsTargets(t *testing.T) {
+	t.Parallel()
 	for _, lv := range ratingLevels {
 		pp := matchup(&lv.b, Right, &lv.p, Right, float64(lv.b.Defense))
 		c := solveChain(pp.k, pp.bb)
@@ -58,6 +59,7 @@ func TestTheChainSolvesEachMatchupsTargets(t *testing.T) {
 // appearance; a plate appearance the third out on the bases interrupted
 // counts nowhere.
 func TestPlateAppearancesEmergeWithinFivePercent(t *testing.T) {
+	t.Parallel()
 	for i, lv := range ratingLevels {
 		home, away := rightClub("Home", "h", lv.b, lv.p), rightClub("Away", "a", lv.b, lv.p)
 		pp := matchup(&lv.b, Right, &lv.p, Right, float64(lv.b.Defense))
@@ -103,6 +105,7 @@ func TestPlateAppearancesEmergeWithinFivePercent(t *testing.T) {
 // a steal rides a pitch that did not end it, and a voided plate appearance
 // keeps its pitches, resets the count, and sends the same batter up first.
 func TestPitchesFollowTheCountRules(t *testing.T) {
+	t.Parallel()
 	home, away := averageClub("Home", "h"), averageClub("Away", "a")
 	voided := 0
 	for gi, r := range series(t, home, away, 41, 400) {

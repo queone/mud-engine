@@ -6,6 +6,7 @@ import (
 )
 
 func TestAverageMatchupSitsNearTheAnchors(t *testing.T) {
+	t.Parallel()
 	pp := matchup(&avgBat, Left, &avgPit, Right, 50)
 	checks := []struct {
 		name      string
@@ -25,6 +26,7 @@ func TestAverageMatchupSitsNearTheAnchors(t *testing.T) {
 }
 
 func TestRatingsMoveRatesInTheRightDirection(t *testing.T) {
+	t.Parallel()
 	with := func(b Batting, p Pitching) plateProbs { return matchup(&b, Left, &p, Right, 50) }
 	base := with(avgBat, avgPit)
 	if with(Batting{75, 50, 50, 50, 50}, avgPit).k >= base.k {
@@ -62,6 +64,7 @@ func TestRatingsMoveRatesInTheRightDirection(t *testing.T) {
 }
 
 func TestExtremeRatingsStayInsideTheCaps(t *testing.T) {
+	t.Parallel()
 	pp := matchup(&Batting{1, 99, 99, 99, 1}, Left, &Pitching{99, 1, 1, 1}, Right, 1)
 	if sum := pp.k + pp.bb + pp.hbp; sum > maxThreeTrue+1e-9 {
 		t.Errorf("three true outcomes sum to %.3f, cap is %.2f", sum, maxThreeTrue)
@@ -77,6 +80,7 @@ func TestExtremeRatingsStayInsideTheCaps(t *testing.T) {
 }
 
 func TestStealAndAdvanceChancesFollowSpeedAndCatcher(t *testing.T) {
+	t.Parallel()
 	if stealTry(75) <= stealTry(50) || stealTry(25) >= stealTry(50) {
 		t.Error("steal attempts do not follow speed")
 	}

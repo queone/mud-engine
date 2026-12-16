@@ -3,6 +3,7 @@ package engine
 import "testing"
 
 func TestLinesAddEveryField(t *testing.T) {
+	t.Parallel()
 	b := BatterLine{1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14}
 	var sum BatterLine
 	sum.Add(b)

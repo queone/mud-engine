@@ -3,6 +3,7 @@
 | Version | Summary |
 |---------|---------|
 | Unreleased | |
+| 0.8.6 | Run every test in parallel or mark it serial with a reason |
 | 0.8.5 | Build script skips Go steps when no .go files exist, even with a go.mod |
 | 0.8.4 | Build script adds a Markdown-only check mode |
 | 0.8.3 | build.sh skips Go steps until a Go module exists |

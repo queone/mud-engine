@@ -5,6 +5,7 @@ import "testing"
 // TestCalibrationLandsInsideLeagueBands plays two thousand games between
 // league-average clubs and checks the rates against 2010 through 2024 MLB.
 func TestCalibrationLandsInsideLeagueBands(t *testing.T) {
+	t.Parallel()
 	home, away := averageClub("Home", "h"), averageClub("Away", "a")
 	rs := series(t, home, away, 7, 2000)
 	var bat BatterLine

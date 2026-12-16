@@ -22,6 +22,7 @@ var recorded = []struct {
 }
 
 func TestRecordedRoundsVerifyAgainstThePinnedKey(t *testing.T) {
+	t.Parallel()
 	for _, r := range recorded {
 		got, err := Verify(r.number, r.signature)
 		if err != nil || hex.EncodeToString(got) != r.randomness {
@@ -45,6 +46,7 @@ func TestRecordedRoundsVerifyAgainstThePinnedKey(t *testing.T) {
 }
 
 func TestRoundAtIsTheFirstRoundAtOrAfterAMoment(t *testing.T) {
+	t.Parallel()
 	g := time.Unix(Genesis, 0)
 	for _, c := range []struct {
 		at   time.Time
@@ -94,6 +96,7 @@ func relay(t *testing.T, behave string) *httptest.Server {
 }
 
 func TestTheClientMovesToTheNextRelayAndVerifiesWhatItGets(t *testing.T) {
+	t.Parallel()
 	down, forged, good := relay(t, "down"), relay(t, "forged"), relay(t, "good")
 	now := time.Now()
 	c := &Client{Relays: []string{down.URL, forged.URL, good.URL}, HTTP: http.DefaultClient, Now: func() time.Time { return now }}
@@ -114,6 +117,7 @@ func TestTheClientMovesToTheNextRelayAndVerifiesWhatItGets(t *testing.T) {
 	}
 }
 
+//gavel:serial it sets an environment variable, which Go refuses in a parallel test.
 func TestMudBeaconRelaysReplacesTheDefaultList(t *testing.T) {
 	t.Setenv("MUD_BEACON_RELAYS", "")
 	if c := New(); strings.Join(c.Relays, ",") != strings.Join(DefaultRelays, ",") || len(c.Relays) != 4 {
@@ -126,6 +130,7 @@ func TestMudBeaconRelaysReplacesTheDefaultList(t *testing.T) {
 }
 
 func TestTheStubVerifiesItsOwnRoundsOnly(t *testing.T) {
+	t.Parallel()
 	var s Stub
 	r, err := s.Round(context.Background(), 7)
 	if err != nil {

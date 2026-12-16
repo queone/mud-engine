@@ -24,6 +24,7 @@ func newBatter() *runner { return &runner{id: "bat", pitcher: "hsp", speed: 50} 
 func (g *game) testDrawer() drawer { return drawer{seed: g.seed, event: uint64(g.pitches)} }
 
 func TestWalkForcesOnlyTheRunnersAhead(t *testing.T) {
+	t.Parallel()
 	g, _, _ := bench(1, [3]bool{true, true, true}, 0)
 	g.force(newBatter())
 	if g.curRuns != 1 || g.bases[0].id != "bat" || g.bases[1].id != "r1" || g.bases[2].id != "r2" {
@@ -37,6 +38,7 @@ func TestWalkForcesOnlyTheRunnersAhead(t *testing.T) {
 }
 
 func TestHitsScoreTheRunnersTheyMust(t *testing.T) {
+	t.Parallel()
 	g, _, _ := bench(2, [3]bool{false, false, true}, 0)
 	g.single(g.testDrawer(), newBatter())
 	if g.curRuns != 1 || g.bases[0].id != "bat" {
@@ -60,6 +62,7 @@ func TestHitsScoreTheRunnersTheyMust(t *testing.T) {
 }
 
 func TestExtraBasesAndOutsVaryBySeed(t *testing.T) {
+	t.Parallel()
 	scored, held := 0, 0
 	for seed := range uint64(200) {
 		g, _, _ := bench(seed, [3]bool{false, true, false}, 0)
@@ -121,6 +124,7 @@ func TestExtraBasesAndOutsVaryBySeed(t *testing.T) {
 }
 
 func TestStealAttemptsSucceedAndFail(t *testing.T) {
+	t.Parallel()
 	sb, cs, none := 0, 0, 0
 	for seed := range uint64(400) {
 		g, bat, fld := bench(seed, [3]bool{true, false, false}, 0)

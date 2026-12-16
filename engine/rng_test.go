@@ -3,6 +3,7 @@ package engine
 import "testing"
 
 func TestDeriveSeedMatchesPinnedVector(t *testing.T) {
+	t.Parallel()
 	s := DeriveSeed(1, 2, 3)
 	if s.A != 11755217590148075554 || s.B != 5545439021822549569 {
 		t.Fatalf("DeriveSeed(1,2,3) = %d, %d; want 11755217590148075554, 5545439021822549569", s.A, s.B)
@@ -13,6 +14,7 @@ func TestDeriveSeedMatchesPinnedVector(t *testing.T) {
 }
 
 func TestDeriveSeedChangesWithEachInput(t *testing.T) {
+	t.Parallel()
 	base := DeriveSeed(1, 2, 3)
 	for name, s := range map[string]Seed{"world": DeriveSeed(2, 2, 3), "season": DeriveSeed(1, 3, 3), "game": DeriveSeed(1, 2, 4)} {
 		if s.A == base.A && s.B == base.B {
@@ -22,6 +24,7 @@ func TestDeriveSeedChangesWithEachInput(t *testing.T) {
 }
 
 func TestRawAndZeroSeedsReportRawDerivation(t *testing.T) {
+	t.Parallel()
 	if d := RawSeed(1, 2).Derivation(); d != "raw" {
 		t.Errorf("RawSeed derivation = %q, want raw", d)
 	}

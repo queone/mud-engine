@@ -10,6 +10,7 @@ import (
 // the encoding and the value, the same address answers the same value, and
 // changing any one field changes it.
 func TestADrawIsFixedByItsAddress(t *testing.T) {
+	t.Parallel()
 	round := sha256.Sum256([]byte("round"))
 	seed := RawSeed(0x0123456789abcdef, 0xfedcba9876543210)
 	for _, v := range []struct {
@@ -109,6 +110,8 @@ func playEvery(t *testing.T, home, away Club, seed Seed) map[string]Result {
 // included; with the direction draw disabled, every fact but direction stays
 // and no play has one. Each case runs whole, a pitch at a time, and resumed
 // after every pitch, in both draw modes.
+//
+//gavel:serial it installs the package-wide draw hook.
 func TestANewPurposeDisturbsNothing(t *testing.T) {
 	t.Cleanup(func() { drawHook, noDirection = nil, false })
 	home, away := averageClub("Home", "h"), averageClub("Away", "a")

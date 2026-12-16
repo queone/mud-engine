@@ -8,6 +8,7 @@ import (
 // A batter hits from the left side when he bats left, or bats both ways
 // against a pitcher who does not throw left.
 func TestTheBattingSideFollowsTheHands(t *testing.T) {
+	t.Parallel()
 	for _, c := range []struct {
 		bats, throws Hand
 		left         bool
@@ -25,6 +26,7 @@ func TestTheBattingSideFollowsTheHands(t *testing.T) {
 // Each row sums to 1, and a left-handed batter's row mirrors a right-handed
 // batter's across the field.
 func TestTheDirectionRowsSumToOneAndMirror(t *testing.T) {
+	t.Parallel()
 	index := map[string]int{}
 	for i, p := range fieldOrder {
 		index[p] = i
@@ -62,6 +64,7 @@ type directionCell struct {
 // 1,000 seeded games of mixed hands, switch hitters on the side opposite the
 // pitcher's hand.
 func TestDirectionsFollowTheRowsAndTheBattingSide(t *testing.T) {
+	t.Parallel()
 	home := averageClub("Home", "h")
 	away := handedClub("Away", "a", avgBat, avgPit, []Hand{Left, Switch, Right}, []Hand{Left, Right})
 	hands := map[string]Player{}

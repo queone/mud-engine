@@ -40,6 +40,7 @@ func link(t *testing.T, r proof.Report, name string) proof.Link {
 }
 
 func TestAnUntouchedGamePassesEveryLink(t *testing.T) {
+	t.Parallel()
 	p, c, box := game(t)
 	r := proof.Check(p, c, box, beacon.Verify, proof.DefaultTrust())
 	if !r.OK() {
@@ -58,6 +59,7 @@ func TestAnUntouchedGamePassesEveryLink(t *testing.T) {
 }
 
 func TestEachAlteredLinkFailsOnItsOwn(t *testing.T) {
+	t.Parallel()
 	cases := []struct {
 		name  string
 		link  string
@@ -111,6 +113,7 @@ func TestEachAlteredLinkFailsOnItsOwn(t *testing.T) {
 }
 
 func TestTheInputsHashIgnoresIndentation(t *testing.T) {
+	t.Parallel()
 	_, c, _ := game(t)
 	var indented bytes.Buffer
 	if err := json.Indent(&indented, c.Inputs, "", "  "); err != nil {
@@ -127,6 +130,7 @@ func TestTheInputsHashIgnoresIndentation(t *testing.T) {
 }
 
 func TestGameAddressTakesThePageAndTheAPIForm(t *testing.T) {
+	t.Parallel()
 	for _, raw := range []string{"https://mudball.one/games/12", "https://mudball.one/api/games/12", "https://mudball.one/api/games/12/proof", "https://mudball.one/games/12/"} {
 		base, id, err := proof.GameAddress(raw)
 		if err != nil || base != "https://mudball.one" || id != 12 {
@@ -141,6 +145,7 @@ func TestGameAddressTakesThePageAndTheAPIForm(t *testing.T) {
 }
 
 func TestRunCommandNamesTheProofsVersion(t *testing.T) {
+	t.Parallel()
 	if got := proof.RunCommand("github.com/queone/mud-engine@v0.3.1"); got != "go run github.com/queone/mud-engine/cmd/mud-verify@v0.3.1 URL" {
 		t.Error(got)
 	}
@@ -153,6 +158,7 @@ func TestRunCommandNamesTheProofsVersion(t *testing.T) {
 // for the release the table names, whatever module the proof names, since a
 // site names its own running release; a model no release replays says so.
 func TestTheEngineAdviceNamesTheReleaseThatReplaysTheModel(t *testing.T) {
+	t.Parallel()
 	for _, module := range []string{proof.Path + "@v0.1.0", proof.Path + "@" + proof.Version(), "example.com/other@v0.1.0", ""} {
 		for model, want := range map[string]string{
 			"2": "replays model 4; run go run github.com/queone/mud-engine/cmd/mud-verify@v0.7.1 URL",
@@ -175,6 +181,7 @@ func TestTheEngineAdviceNamesTheReleaseThatReplaysTheModel(t *testing.T) {
 // ModuleFor names this build for the current model, v0.7.1 for models 2
 // and 3, and nothing for a model no release replays.
 func TestModuleForNamesTheReleaseThatReplaysEachModel(t *testing.T) {
+	t.Parallel()
 	for model, want := range map[string]string{
 		engine.Version: proof.Path + "@" + proof.Version(),
 		"2":            proof.Path + "@v0.7.1",
@@ -208,6 +215,7 @@ func decoded(t *testing.T, box proof.BoxScore) (proof.BoxScore, string) {
 // site that numbers its players serves it, and one saved before
 // engine_player, with the id in a string player, both pass every link.
 func TestBoxScoresMatchByEnginePlayerOrAnOlderStringPlayer(t *testing.T) {
+	t.Parallel()
 	p, c, box := game(t)
 	numbered, text := decoded(t, prooftest.Numbered(box))
 	if !strings.Contains(text, `"player":1,`) || !strings.Contains(text, `"engine_player":"`) {
@@ -230,6 +238,7 @@ func TestBoxScoresMatchByEnginePlayerOrAnOlderStringPlayer(t *testing.T) {
 // verified; an engine_player that is present but not a nonempty string never
 // falls back to a valid older player.
 func TestALineWithNoUsableIDFailsTheReplayLinkAlone(t *testing.T) {
+	t.Parallel()
 	cases := []struct {
 		name         string
 		pitcher      bool
@@ -296,6 +305,7 @@ func anchored(t *testing.T) (proof.Proof, proof.Commitment, proof.BoxScore, *not
 // A game played under its own commitment passes every link, the anchor's
 // included when its commitment is anchored.
 func TestAGameUnderItsOwnCommitmentPassesEveryLink(t *testing.T) {
+	t.Parallel()
 	p, c, box, err := prooftest.OwnGame()
 	if err != nil {
 		t.Fatal(err)
@@ -318,6 +328,7 @@ func TestAGameUnderItsOwnCommitmentPassesEveryLink(t *testing.T) {
 
 // Every way a game's own commitment can be wrong fails its link.
 func TestEachMismatchOfAGamesOwnCommitmentFailsItsLink(t *testing.T) {
+	t.Parallel()
 	cases := []struct {
 		name, link, want string
 		alter            func(*proof.Proof, *proof.Commitment)
@@ -375,6 +386,7 @@ func TestEachMismatchOfAGamesOwnCommitmentFailsItsLink(t *testing.T) {
 // start that follows its anchor: a later round fails the anchor link even
 // though it was published after the anchor.
 func TestAGameBindsExactlyTheFirstRoundItsRuleAllows(t *testing.T) {
+	t.Parallel()
 	p, c, box, n, err := prooftest.AnchoredOwnGame()
 	if err != nil {
 		t.Fatal(err)
@@ -401,6 +413,7 @@ func TestAGameBindsExactlyTheFirstRoundItsRuleAllows(t *testing.T) {
 }
 
 func TestAnAnchoredGamePassesEverySevenLinks(t *testing.T) {
+	t.Parallel()
 	p, c, box, n := anchored(t)
 	r := proof.Check(p, c, box, beacon.Verify, n.Trust)
 	if !r.OK() || !r.Anchored() || len(r.Links) != 7 {
@@ -417,6 +430,7 @@ func TestAnAnchoredGamePassesEverySevenLinks(t *testing.T) {
 // Every way an anchor can be wrong fails the anchor link alone; the replay
 // still runs, since the anchor speaks to when, not what.
 func TestEachAlteredAnchorFailsItsLink(t *testing.T) {
+	t.Parallel()
 	cases := []struct {
 		name  string
 		want  string
@@ -536,6 +550,7 @@ func live(t *testing.T) (proof.Proof, proof.Commitment, proof.BoxScore) {
 // its own, in both draw modes, a per-pitch game's rounds checked as an
 // eighth link.
 func TestEachModelAndDrawModeReplaysAsCommitted(t *testing.T) {
+	t.Parallel()
 	p, c, box := game(t)
 	if r := proof.Check(p, c, box, beacon.Verify, proof.DefaultTrust()); !r.OK() || link(t, r, "engine").Detail != "model 4, game draws" {
 		t.Fatalf("a game under its Day's commitment: %+v", r.Links)
@@ -569,6 +584,7 @@ func TestEachModelAndDrawModeReplaysAsCommitted(t *testing.T) {
 // commitment naming none binding model 2 and whole-game draws; a committed
 // earlier model names the release that replays it.
 func TestAProofMustMatchItsCommittedModelAndDraws(t *testing.T) {
+	t.Parallel()
 	cases := []struct {
 		name, want string
 		game       func(*testing.T) (proof.Proof, proof.Commitment, proof.BoxScore)
@@ -610,6 +626,7 @@ func TestAProofMustMatchItsCommittedModelAndDraws(t *testing.T) {
 // round under the gap rule, and by count, and a changed line still fails the
 // replay.
 func TestALiveGamesRoundsAreCheckedBySignatureSequenceAndCount(t *testing.T) {
+	t.Parallel()
 	cases := []struct {
 		name, link, want string
 		alter            func(*proof.Proof, *proof.BoxScore)

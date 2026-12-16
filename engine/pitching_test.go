@@ -3,6 +3,7 @@ package engine
 import "testing"
 
 func TestStartLimitFollowsStamina(t *testing.T) {
+	t.Parallel()
 	for stamina, want := range map[int]int{1: 14, 50: 24, 99: 33} {
 		if got := startLimit(&Pitching{Stamina: stamina}); got != want {
 			t.Errorf("startLimit(%d) = %d, want %d", stamina, got, want)
@@ -11,6 +12,7 @@ func TestStartLimitFollowsStamina(t *testing.T) {
 }
 
 func TestSaveSituationFollowsLeadAndRunners(t *testing.T) {
+	t.Parallel()
 	cases := []struct {
 		lead, runners int
 		want          bool
@@ -25,6 +27,7 @@ func TestSaveSituationFollowsLeadAndRunners(t *testing.T) {
 }
 
 func TestRelieverSelectionFollowsTheUsageRules(t *testing.T) {
+	t.Parallel()
 	away, home := averageClub("Away", "a"), averageClub("Home", "h")
 	g := newGame(&away, &home, RawSeed(1, 1), DrawsGame, 0, nil)
 	fld := g.clubs[1]
@@ -75,6 +78,7 @@ func TestRelieverSelectionFollowsTheUsageRules(t *testing.T) {
 }
 
 func TestStarterLeavesAtTheLimitOrAfterFiveEarnedRuns(t *testing.T) {
+	t.Parallel()
 	away, home := averageClub("Away", "a"), averageClub("Home", "h")
 	g := newGame(&away, &home, RawSeed(1, 1), DrawsGame, 0, nil)
 	fld := g.clubs[1]
@@ -105,6 +109,7 @@ func TestStarterLeavesAtTheLimitOrAfterFiveEarnedRuns(t *testing.T) {
 }
 
 func TestChangePitcherAwardsAHoldToASetupManWhoKeptTheLead(t *testing.T) {
+	t.Parallel()
 	away, home := averageClub("Away", "a"), averageClub("Home", "h")
 	g := newGame(&away, &home, RawSeed(1, 1), DrawsGame, 0, nil)
 	fld := g.clubs[1]

@@ -48,6 +48,7 @@ func verify(t *testing.T, client *http.Client, args ...string) (string, string, 
 }
 
 func TestVerifyPassesAnUntouchedGameFromEitherAddress(t *testing.T) {
+	t.Parallel()
 	p, c, box, err := prooftest.Game()
 	if err != nil {
 		t.Fatal(err)
@@ -62,6 +63,7 @@ func TestVerifyPassesAnUntouchedGameFromEitherAddress(t *testing.T) {
 }
 
 func TestVerifyFailsAnAlteredGameOnlineAndOffline(t *testing.T) {
+	t.Parallel()
 	p, c, box, err := prooftest.Game()
 	if err != nil {
 		t.Fatal(err)
@@ -123,6 +125,7 @@ func save(t *testing.T, p proof.Proof, c proof.Commitment, box proof.BoxScore) [
 // from the JSON a site serves, verifies online and offline, and so does one
 // saved before engine_player, with the id in a string player.
 func TestVerifyReadsANumberedBoxScoreAndASavedOlderOne(t *testing.T) {
+	t.Parallel()
 	p, c, box, err := prooftest.Game()
 	if err != nil {
 		t.Fatal(err)
@@ -155,6 +158,7 @@ func TestVerifyReadsANumberedBoxScoreAndASavedOlderOne(t *testing.T) {
 // online and offline; the other links still report, and the game is not
 // verified.
 func TestVerifyFailsAnUnusableEnginePlayerOnItsLine(t *testing.T) {
+	t.Parallel()
 	p, c, box, err := prooftest.Game()
 	if err != nil {
 		t.Fatal(err)
@@ -175,6 +179,7 @@ func TestVerifyFailsAnUnusableEnginePlayerOnItsLine(t *testing.T) {
 // A game played under its own commitment verifies from its address, the
 // commitment fetched from the game's own route, and from saved copies.
 func TestVerifyReadsAGamesOwnCommitmentOnlineAndOffline(t *testing.T) {
+	t.Parallel()
 	p, c, box, err := prooftest.OwnGame()
 	if err != nil {
 		t.Fatal(err)
@@ -190,6 +195,7 @@ func TestVerifyReadsAGamesOwnCommitmentOnlineAndOffline(t *testing.T) {
 }
 
 func TestVerifyNamesTheSitesErrorAndWrongCommandLines(t *testing.T) {
+	t.Parallel()
 	p, c, box, _ := prooftest.Game()
 	ts := site(t, p, c, box)
 	if _, errOut, code := verify(t, ts.Client(), ts.URL+"/games/404"); code != 1 || !strings.Contains(errOut, `answered 404: no game with id "404"`) {
@@ -211,6 +217,7 @@ func TestVerifyNamesTheSitesErrorAndWrongCommandLines(t *testing.T) {
 // The version and help follow the shape the build checks, and the README's
 // Usage block is the help itself.
 func TestVersionAndHelpFollowTheBuildsShape(t *testing.T) {
+	t.Parallel()
 	for _, flag := range []string{"-v", "--version"} {
 		if out, errOut, code := verify(t, nil, flag); code != 0 || errOut != "" || out != "mud-verify v"+programVersion+"\n" {
 			t.Errorf("%s: %d %q %q", flag, code, out, errOut)

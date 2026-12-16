@@ -8,6 +8,7 @@ import (
 )
 
 func TestSameClubsAndSeedReplayExactly(t *testing.T) {
+	t.Parallel()
 	home, away := averageClub("Home", "h"), averageClub("Away", "a")
 	var first []byte
 	differ := 0
@@ -32,6 +33,7 @@ func TestSameClubsAndSeedReplayExactly(t *testing.T) {
 }
 
 func TestResultCarriesVersionSeedAndDerivation(t *testing.T) {
+	t.Parallel()
 	r := mustSimulate(t, averageClub("Home", "h"), averageClub("Away", "a"), DeriveSeed(1, 2, 3))
 	if r.Version != Version || r.Derivation != DerivationSHA || r.Seed.A == 0 {
 		t.Errorf("version %q derivation %q seed %+v", r.Version, r.Derivation, r.Seed)
@@ -42,6 +44,7 @@ func TestResultCarriesVersionSeedAndDerivation(t *testing.T) {
 }
 
 func TestGameRulesHoldAcrossAThousandGames(t *testing.T) {
+	t.Parallel()
 	home, away := averageClub("Home", "h"), averageClub("Away", "a")
 	for gi, r := range series(t, home, away, 11, 1000) {
 		if r.Winner == "" || r.Away.Runs == r.Home.Runs {
@@ -125,6 +128,7 @@ func TestGameRulesHoldAcrossAThousandGames(t *testing.T) {
 }
 
 func TestStatLinesAgreeWithTheLogAndEachOther(t *testing.T) {
+	t.Parallel()
 	home, away := averageClub("Home", "h"), averageClub("Away", "a")
 	starters := [2]string{away.Starter.ID, home.Starter.ID}
 	for gi, r := range series(t, home, away, 11, 1000) {
@@ -298,6 +302,7 @@ func deriveDecisions(r Result, starters [2]string) map[string]PitcherLine {
 }
 
 func TestRatingsMoveGameOutcomes(t *testing.T) {
+	t.Parallel()
 	const n = 500
 	away := averageClub("Away", "a")
 	sumHome := func(rs []Result, f func(Result) int) int {
@@ -363,6 +368,7 @@ var golden = map[string]struct {
 }
 
 func TestGoldenGameIsPinnedForThisVersion(t *testing.T) {
+	t.Parallel()
 	home := ratedClub("Mudville", "m", Batting{60, 55, 45, 70, 50}, Pitching{55, 45, 60, 65})
 	away := ratedClub("Visitors", "v", Batting{45, 65, 60, 40, 55}, Pitching{60, 60, 40, 50})
 	r := mustSimulate(t, home, away, DeriveSeed(2026, 1, 1))

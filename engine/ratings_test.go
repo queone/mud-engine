@@ -6,6 +6,7 @@ import (
 )
 
 func TestValidateAcceptsAverageAndTwoWayClubs(t *testing.T) {
+	t.Parallel()
 	if err := averageClub("Home", "h").Validate(); err != nil {
 		t.Fatal(err)
 	}
@@ -17,6 +18,7 @@ func TestValidateAcceptsAverageAndTwoWayClubs(t *testing.T) {
 }
 
 func TestValidateNamesClubSlotAndField(t *testing.T) {
+	t.Parallel()
 	cases := []struct {
 		name   string
 		mutate func(c *Club)
@@ -54,6 +56,7 @@ func TestValidateNamesClubSlotAndField(t *testing.T) {
 }
 
 func TestSimulateRejectsAnIDSharedAcrossClubs(t *testing.T) {
+	t.Parallel()
 	home, away := averageClub("Home", "h"), averageClub("Away", "a")
 	away.Lineup[4].Player.ID = home.Lineup[4].Player.ID
 	_, err := Simulate(home, away, RawSeed(1, 1), nil)
@@ -63,6 +66,7 @@ func TestSimulateRejectsAnIDSharedAcrossClubs(t *testing.T) {
 }
 
 func TestSimulateRejectsAnInvalidClub(t *testing.T) {
+	t.Parallel()
 	home, away := averageClub("Home", "h"), averageClub("Away", "a")
 	away.Name = ""
 	if _, err := Simulate(home, away, RawSeed(1, 1), nil); err == nil {

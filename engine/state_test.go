@@ -32,6 +32,7 @@ func mustJSON(t *testing.T, v any) string {
 // in both draw modes; per-pitch play records each pitch's round, game play
 // none, and the result names its draws.
 func TestAGameReplaysWholeAndPitchByPitch(t *testing.T) {
+	t.Parallel()
 	home, away := averageClub("Home", "h"), averageClub("Away", "a")
 	seed := DeriveSeed(7, 1, 17)
 	bound := fakeRandomness(4000)
@@ -104,6 +105,7 @@ func TestAGameReplaysWholeAndPitchByPitch(t *testing.T) {
 // result, in both draw modes, through a half-inning a caught stealing ended
 // mid-plate-appearance; a state from another model is refused.
 func TestAGameResumesFromItsStateAfterEveryPitch(t *testing.T) {
+	t.Parallel()
 	home, away := averageClub("Home", "h"), averageClub("Away", "a")
 	// A seed whose game voids a plate appearance, so the resume crosses one.
 	var seed Seed
@@ -207,6 +209,7 @@ func TestAGameResumesFromItsStateAfterEveryPitch(t *testing.T) {
 // changed draw may still give the same call, so across the pitches tried
 // most change the game.
 func TestEachPitchDrawsOnItsOwnRound(t *testing.T) {
+	t.Parallel()
 	home, away := averageClub("Home", "h"), averageClub("Away", "a")
 	seed := DeriveSeed(7, 1, 23)
 	base, err := SimulateLive(home, away, seed, 100, fakeRounds)
@@ -259,6 +262,7 @@ func TestEachPitchDrawsOnItsOwnRound(t *testing.T) {
 // half-inning ends or a pitcher changes mid-inning; the first pitch's round
 // is the one Start was given.
 func TestTheGapRuleFollowsTheState(t *testing.T) {
+	t.Parallel()
 	home, away := averageClub("Home", "h"), averageClub("Away", "a")
 	gm, err := Start(home, away, DeriveSeed(7, 1, 29), DrawsPitch, 777, nil)
 	if err != nil {
