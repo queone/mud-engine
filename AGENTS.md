@@ -1,6 +1,6 @@
 # AGENTS.md
 
-This repository is a Govna child repository. Its parent repository plans, validates, and releases it.
+This repository is a gavel child repository. Its parent repository plans, validates, and releases it.
 
 - Stop when this session started in this repository.
 - Ask the Director to open the parent repository's session.
