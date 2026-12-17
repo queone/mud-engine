@@ -13,7 +13,7 @@ set -euo pipefail
 # gavel build finds the stack from the manifests and runs the build. _build_pin
 # names the gavel version that builds this repository; it moves only in a
 # release that changes what gavel build does.
-_build_pin=v0.59.0
+_build_pin=v0.64.0
 _build_module=github.com/queone/gavel
 
 # _launch_private reports whether path $1 is a real entry that this user
@@ -150,9 +150,9 @@ build_launch() {
       fi
     fi
     if [ -x "$binary" ]; then
-      # A warm full build needs the same Go cache as a cold one. Help and
-      # Markdown can start without Go.
-      case ${1:-} in '' | -v | --verbose) _launch_gocache "$private" || return 1 ;; esac
+      # A warm full build needs the same Go cache as a cold one, with a tier
+      # too. Help and Markdown can start without Go.
+      case ${1:-} in '' | -v | --verbose | -c | --check=*) _launch_gocache "$private" || return 1 ;; esac
       exec "$binary" build "$_build_pin" "$@"
     fi
     if [ -z "$install_dir" ] && _launch_writable "$cache/$key"; then
