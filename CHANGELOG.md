@@ -3,6 +3,7 @@
 | Version | Summary |
 |---------|---------|
 | Unreleased | |
+| 0.8.8 | Build and release on gavel v0.59.0 |
 | 0.8.7 | Build and release on gavel v0.42.0 |
 | 0.8.6 | Run every test in parallel or mark it serial with a reason |
 | 0.8.5 | Build script skips Go steps when no .go files exist, even with a go.mod |
