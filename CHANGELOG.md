@@ -3,6 +3,7 @@
 | Version | Summary |
 |---------|---------|
 | Unreleased | |
+| 0.8.14 | Remove a review note from a code comment |
 | 0.8.13 | Update gavel to v0.87.0 |
 | 0.8.12 | Build on gavel v0.83.0 |
 | 0.8.11 | Build on gavel v0.81.1 |

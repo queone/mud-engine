@@ -9,7 +9,7 @@ var fieldOrder = [11]string{"P", "C", "1B", "2B", "SS", "3B", "LF", "LC", "CF", 
 // order for a right-handed batter: he pulls toward left field and the left
 // side of the infield. A left-handed batter's row mirrors it. Hits and
 // homers spread over five outfield zones; an out goes to the fielder who
-// made it (Director review 2026-11-12).
+// made it.
 var directionRows = map[string][11]float64{
 	//                 P    C    1B   2B   SS   3B   LF   LC   CF   RC   RF
 	Outcome1B: {0, 0, 0, 0, 0, 0, .32, .10, .26, .09, .23},
