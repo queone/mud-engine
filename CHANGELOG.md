@@ -3,6 +3,7 @@
 | Version | Summary |
 |---------|---------|
 | Unreleased | |
+| 0.8.13 | Update gavel to v0.87.0 |
 | 0.8.12 | Build on gavel v0.83.0 |
 | 0.8.11 | Build on gavel v0.81.1 |
 | 0.8.10 | Update shared gavel build script to v0.78.0 |
